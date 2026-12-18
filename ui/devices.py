@@ -165,6 +165,7 @@ def fill_device_combo(
     combo.blockSignals(True)
     combo.clear()
 
+    combo.setProperty("device_list", True)
     usable = [d for d in devices if d.authorized]
     if not usable:
         combo.addItem(placeholder, None)

@@ -131,7 +131,7 @@ class BusyOverlay(QWidget):
         if self.label_text:
             painter.setPen(QPen(QColor(p.text)))
             font = painter.font()
-            font.setPointSizeF(9.5)
+            font.setPointSizeF(th.sp(9.5))
             painter.setFont(font)
             painter.drawText(
                 QRectF(panel.left() + 10, panel.bottom() - 34,

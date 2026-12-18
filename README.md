@@ -1,4 +1,4 @@
-# AYMTECH PRO 2.2.2
+# AYMTECH PRO 2.2.3
 
 A Windows desktop toolkit for mobile repair technicians, built with PySide6.
 Version 2.0 introduces a completely rebuilt interface in a "holographic tech"
@@ -62,6 +62,18 @@ Every surface – panels, cards, buttons, tables, inputs, scrollbars, tooltips �
 is generated from a single `Palette` object in `ui/theme.py`, so switching a
 theme recolours the whole application instantly. Theme, language, background,
 transparency and animation preferences persist through `QSettings`.
+
+## New in 2.2.3 – the interface fits your screen
+- **Automatic UI density.** EVERY fixed dimension in the application (header,
+  sidebar, buttons, fonts, cards, scrollbars, paddings) now renders through a
+  single scale factor derived from the actual screen geometry. On 1280x720 and
+  1366x768 laptops the suite is far more compact and nothing overlaps.
+- The window opens at the real available size and its minimum size is clamped
+  to it, so the sidebar always shows all 20 entries plus the version badge.
+- **Language switching cleaned up**: the window builds at stable English
+  source strings and re-translates afterwards, so booting in Arabic no longer
+  leaves stray English placeholders and combos; the language button always
+  shows the active language.
 
 ## New in 2.2.2 – explicit lock/FRP capability matrix
 - The **Unlock & FRP** page now starts with a red-flagged answer and a
