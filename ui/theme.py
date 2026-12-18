@@ -156,6 +156,42 @@ DEFAULT_THEME = "dark_blue"
 
 
 # ---------------------------------------------------------------
+# UI DENSITY
+# ---------------------------------------------------------------
+# The whole suite is drawn at a fixed, generous scale. On screens
+# shorter than roughly 940 pixels (e.g. 1280 x 720 or 1366 x 768
+# laptops) that scale is too big for the content and the sidebar
+# ends up clipped, so every fixed size in the UI is multiplied by
+# this factor. ``set_ui_scale`` is called once at startup.
+
+UI_SCALE = 1.0
+
+MIN_UI_SCALE = 0.72
+MAX_UI_SCALE = 1.0
+
+
+def set_ui_scale(scale: float) -> None:
+    global UI_SCALE
+    UI_SCALE = max(MIN_UI_SCALE, min(MAX_UI_SCALE, float(scale)))
+
+
+def auto_ui_scale(width: int, height: int) -> float:
+    """Pick a scale factor that fits the given screen geometry."""
+    return min(float(width) / 1650.0, float(height) / 940.0)
+
+
+def sp(size: float) -> float:
+    """Scaled font size in points."""
+    return round(size * UI_SCALE, 1)
+
+
+def scaled(px: float) -> int:
+    """Scaled pixel dimension."""
+    return int(round(px * UI_SCALE))
+
+
+
+# ---------------------------------------------------------------
 # DASHBOARD ACTION CARDS
 # ---------------------------------------------------------------
 
@@ -202,6 +238,12 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
     dim = p.text_dim
     muted = p.text_muted
 
+    def PT(size: float) -> str:
+        return f"{sp(size)}pt"
+
+    def PX(px: float) -> str:
+        return f"{scaled(px)}px"
+
     return f"""
     QMainWindow, QDialog {{
         background-color: {p.window};
@@ -211,7 +253,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
     QWidget {{
         color: {p.text};
         font-family: "Segoe UI", "Noto Sans", "DejaVu Sans";
-        font-size: 10pt;
+        font-size: {PT(10)};
     }}
 
     QLabel {{
@@ -220,18 +262,18 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
     }}
 
     QLabel#PageTitle {{
-        font-size: 19pt;
+        font-size: {PT(19)};
         font-weight: 800;
         color: {p.text};
     }}
 
     QLabel#PageSubtitle {{
-        font-size: 9.6pt;
+        font-size: {PT(9.6)};
         color: {muted};
     }}
 
     QLabel#SectionTitle {{
-        font-size: 10.4pt;
+        font-size: {PT(10.4)};
         font-weight: 700;
         color: {p.accent};
         margin-top: 10px;
@@ -239,37 +281,37 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
     }}
 
     QLabel#CardTitle {{
-        font-size: 10.6pt;
+        font-size: {PT(10.6)};
         font-weight: 700;
         color: {p.text};
     }}
 
     QLabel#DockTitle {{
-        font-size: 11pt;
+        font-size: {PT(11)};
         font-weight: 700;
         color: {p.text};
     }}
 
     QLabel#DockLabel {{
-        font-size: 9.4pt;
+        font-size: {PT(9.4)};
         color: {dim};
     }}
 
     QLabel#BrandSubtitle {{
-        font-size: 9.4pt;
+        font-size: {PT(9.4)};
         font-weight: 700;
         color: {dim};
     }}
 
     QLabel#Tagline {{
-        font-size: 10.4pt;
+        font-size: {PT(10.4)};
         font-weight: 700;
         font-style: italic;
         color: {p.accent};
     }}
 
     QLabel#TaglineSub {{
-        font-size: 9.2pt;
+        font-size: {PT(9.2)};
         color: {dim};
     }}
 
@@ -289,7 +331,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         border: 1px solid {p.border};
         border-radius: 8px;
         padding: 3px 10px;
-        font-size: 9.2pt;
+        font-size: {PT(9.2)};
         font-weight: 600;
         text-align: center;
     }}
@@ -335,7 +377,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         color: {p.text};
         border: 1px solid {p.border};
         border-radius: 9px;
-        padding: 10px 14px;
+        padding: {PX(10)} {PX(14)};
         text-align: left;
         font-weight: 600;
     }}
@@ -360,7 +402,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         color: #ffffff;
         border: 1px solid {p.accent};
         border-radius: 10px;
-        padding: 11px 18px;
+        padding: {PX(11)} {PX(18)};
         text-align: center;
         font-weight: 700;
     }}
@@ -375,7 +417,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         color: {p.danger};
         border: 1px solid {rgba(hex_rgb(p.danger), 0.65)};
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: {PX(10)} {PX(14)};
         font-weight: 700;
     }}
 
@@ -388,7 +430,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         background-color: {input_bg};
         border: 1px solid {p.border};
         border-radius: 9px;
-        padding: 9px 12px;
+        padding: {PX(9)} {PX(12)};
         color: {p.text};
         selection-background-color: {p.accent_2};
         selection-color: #ffffff;
@@ -434,7 +476,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
     QHeaderView::section {{
         background-color: {panel};
         color: {p.accent};
-        padding: 10px;
+        padding: {PX(10)};
         border: none;
         border-bottom: 2px solid {p.accent_2};
         font-weight: 700;
@@ -450,7 +492,7 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         color: {p.text};
         border: 1px solid {p.border};
         border-radius: 10px;
-        padding: 10px;
+        padding: {PX(10)};
         selection-background-color: {p.accent_2};
         selection-color: #ffffff;
     }}
@@ -561,9 +603,9 @@ def build_stylesheet(p: Palette, opacity: float = 0.9, arrow: str = "") -> str:
         border: 1px solid {rgba(p.accent_rgb, 0.35)};
         border-left: 3px solid {p.accent};
         border-radius: 12px;
-        padding: 14px 16px;
+        padding: {PX(14)} {PX(16)};
         color: {dim};
-        font-size: 9.6pt;
+        font-size: {PT(9.6)};
     }}
 
     QLabel#PageTitle:disabled {{

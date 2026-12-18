@@ -59,7 +59,7 @@ class WindowButton(QPushButton):
         self.glyph = glyph
         self.danger = danger
         self.palette_ = palette
-        self.setFixedSize(30, 24)
+        self.setFixedSize(th.scaled(30), th.scaled(24))
         self.setCursor(Qt.PointingHandCursor)
         self.setObjectName("WindowClose" if danger else "WindowButton")
         self.setFocusPolicy(Qt.NoFocus)
@@ -67,8 +67,9 @@ class WindowButton(QPushButton):
 
     def _apply(self, palette: th.Palette) -> None:
         color = palette.danger if self.danger else palette.text_dim
-        self.setIcon(icons.make_icon(self.glyph, color, 14))
-        self.setIconSize(QSize(14, 14))
+        s_icon = th.scaled(14)
+        self.setIcon(icons.make_icon(self.glyph, color, s_icon))
+        self.setIconSize(QSize(s_icon, s_icon))
 
     def set_palette(self, palette: th.Palette) -> None:
         self.palette_ = palette
@@ -86,14 +87,14 @@ class Header(Panel):
 
     def __init__(self, palette: th.Palette, opacity: float, parent=None):
         super().__init__(palette, radius=16.0, opacity=opacity, glow=True, parent=parent)
-        self.setFixedHeight(96)
+        self.setFixedHeight(th.scaled(96))
         self._drag_pos: Optional[QPoint] = None
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(18, 10, 14, 10)
+        layout.setContentsMargins(th.scaled(18), th.scaled(10), th.scaled(14), th.scaled(10))
         layout.setSpacing(12)
 
-        self.logo = LogoMark(palette, 64)
+        self.logo = LogoMark(palette, th.scaled(64))
         layout.addWidget(self.logo)
         layout.addSpacing(4)
 
@@ -131,11 +132,11 @@ class Header(Panel):
 
         self.lang_btn = QPushButton()
         self.lang_btn.setObjectName("HeaderButton")
-        self.lang_btn.setIcon(icons.make_icon("globe", palette.text_dim, 15))
-        self.lang_btn.setIconSize(QSize(15, 15))
+        self.lang_btn.setIcon(icons.make_icon("globe", palette.text_dim, th.scaled(15)))
+        self.lang_btn.setIconSize(QSize(th.scaled(15), th.scaled(15)))
         self.lang_btn.setCursor(Qt.PointingHandCursor)
-        self.lang_btn.setFixedHeight(28)
-        self.lang_btn.setMinimumWidth(96)
+        self.lang_btn.setFixedHeight(th.scaled(28))
+        self.lang_btn.setMinimumWidth(th.scaled(96))
         self.lang_btn.setFocusPolicy(Qt.NoFocus)
         self.lang_menu = QMenu(self)
         for label, code in (("العربية", "ar"),
@@ -170,12 +171,13 @@ class Header(Panel):
     def set_brand_texts(self) -> None:
         p = self.palette_
         self.brand.setText(
-            '<span style="color:{text}; font-size:25pt; font-weight:900; '
+            '<span style="color:{text}; font-size:{sp25}pt; font-weight:900; '
             'font-style:italic; letter-spacing:1px;">AYMTECH</span>'
-            '<span style="color:{accent}; font-size:25pt; font-weight:900; '
+            '<span style="color:{accent}; font-size:{sp25}pt; font-weight:900; '
             'font-style:italic; letter-spacing:1px;">&nbsp;PRO</span>'
-            '<span style="color:{accent}; font-size:9pt; vertical-align:super;">&#174;</span>'
-            .format(text=p.text, accent=p.accent)
+            '<span style="color:{accent}; font-size:{sp9}pt; vertical-align:super;">&#174;</span>'
+            .format(text=p.text, accent=p.accent,
+                    sp25=th.sp(25), sp9=th.sp(9))
         )
         self.brand_sub.setText(
             self.tr("Mobile Solutions  \u2022  Professional Tools")
@@ -194,11 +196,11 @@ class Header(Panel):
         self.set_brand_texts()
         for b in (self.min_btn, self.max_btn, self.close_btn):
             b.set_palette(palette)
-        self.lang_btn.setIcon(icons.make_icon("globe", palette.accent, 15))
+        self.lang_btn.setIcon(icons.make_icon("globe", palette.accent, th.scaled(15)))
         self.lang_btn.setStyleSheet(
             "QPushButton#HeaderButton {{"
             "background-color: {bg}; color: {fg}; border: 1px solid {bd};"
-            "border-radius: 8px; padding: 2px 8px; font-size: 9pt;"
+            "border-radius: 8px; padding: 2px 8px; font-size: {sp9}pt;"
             "font-weight: 600;"
             "}}"
             "QPushButton#HeaderButton:hover {{"
@@ -210,6 +212,7 @@ class Header(Panel):
                 fg=palette.text_dim,
                 bd=palette.border,
                 accent=palette.accent,
+                sp9=th.sp(9),
             )
         )
 
@@ -246,9 +249,9 @@ class Header(Panel):
 class Sidebar(Panel):
     def __init__(self, palette: th.Palette, opacity: float, parent=None):
         super().__init__(palette, radius=16.0, opacity=opacity, parent=parent)
-        self.setFixedWidth(262)
+        self.setFixedWidth(th.scaled(262))
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(8, 10, 8, 10)
+        outer.setContentsMargins(th.scaled(8), th.scaled(10), th.scaled(8), th.scaled(10))
         outer.setSpacing(4)
 
         from PySide6.QtWidgets import QScrollArea
@@ -263,7 +266,7 @@ class Sidebar(Panel):
         self._content = QWidget()
         self._content.setStyleSheet("background: transparent;")
         self.layout_ = QVBoxLayout(self._content)
-        self.layout_.setContentsMargins(2, 0, 2, 0)
+        self.layout_.setContentsMargins(th.scaled(2), 0, th.scaled(2), 0)
         self.layout_.setSpacing(3)
         self._scroll.setWidget(self._content)
         outer.addWidget(self._scroll, 1)
@@ -309,7 +312,7 @@ class _SidebarFooter(QWidget):
     def __init__(self, palette: th.Palette, opacity: float, parent=None):
         super().__init__(parent)
         self.palette_ = palette
-        self.setFixedHeight(54)
+        self.setFixedHeight(th.scaled(54))
 
     def set_palette(self, palette: th.Palette) -> None:
         self.palette_ = palette
@@ -342,8 +345,14 @@ class _SidebarFooter(QWidget):
         painter.setPen(QPen(QColor(gold.red(), gold.green(), gold.blue(), 170), 1.2))
         painter.drawRoundedRect(rect, 9, 9)
 
+        s = th.UI_SCALE
         # crown
-        crown = QRectF(rect.left() + 10, rect.center().y() - 9, 22, 18)
+        crown = QRectF(
+            rect.left() + 10 * s,
+            rect.center().y() - 9 * s,
+            22 * s,
+            18 * s,
+        )
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor("#f2c14e") if not p.light else gold)
         path = QPainterPath()
@@ -358,22 +367,32 @@ class _SidebarFooter(QWidget):
         painter.drawPath(path)
 
         font = QFont(self.font())
-        font.setPointSizeF(9.4)
+        font.setPointSizeF(th.sp(9.4))
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(QPen(text_color))
         painter.drawText(
-            QRectF(rect.left() + 40, rect.top() + 8, rect.width() - 48, 20),
+            QRectF(
+                rect.left() + 40 * s,
+                rect.top() + rect.height() * (8.0 / 54.0),
+                rect.width() - 48 * s,
+                rect.height() * (20.0 / 54.0),
+            ),
             Qt.AlignVCenter | Qt.AlignLeft,
-            "AYMTECH PRO  v2.2.2",
+            "AYMTECH PRO  v2.2.3",
         )
-        font.setPointSizeF(8.0)
+        font.setPointSizeF(th.sp(8.0))
         font.setBold(False)
         font.setItalic(True)
         painter.setFont(font)
         painter.setPen(QPen(sub_color))
         painter.drawText(
-            QRectF(rect.left() + 40, rect.top() + 28, rect.width() - 48, 20),
+            QRectF(
+                rect.left() + 40 * s,
+                rect.top() + rect.height() * (28.0 / 54.0),
+                rect.width() - 48 * s,
+                rect.height() * (20.0 / 54.0),
+            ),
             Qt.AlignVCenter | Qt.AlignLeft,
             "Professional Edition",
         )
@@ -397,18 +416,18 @@ class ThemeDock(Panel):
     def __init__(self, palette: th.Palette, opacity: float, parent=None,
                  show_themes: bool = True):
         super().__init__(palette, radius=16.0, opacity=opacity, parent=parent)
-        self.setFixedWidth(352)
+        self.setFixedWidth(th.scaled(352))
         self.palette_ = palette
         self.show_themes = show_themes
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setContentsMargins(th.scaled(14), th.scaled(14), th.scaled(14), th.scaled(14))
         layout.setSpacing(10)
 
         head = QHBoxLayout()
         head.setSpacing(8)
         self.palette_icon = QLabel()
-        self.palette_icon.setFixedSize(24, 24)
+        self.palette_icon.setFixedSize(th.scaled(24), th.scaled(24))
         head.addWidget(self.palette_icon)
         self.title = QLabel(self.tr("Appearance & Themes"))
         self.title.setObjectName("DockTitle")
@@ -446,7 +465,7 @@ class ThemeDock(Panel):
         bg_row.addWidget(bg_label)
         bg_row.addStretch()
         self.bg_preview = QLabel()
-        self.bg_preview.setFixedSize(92, 40)
+        self.bg_preview.setFixedSize(th.scaled(92), th.scaled(40))
         self.bg_preview.setScaledContents(True)
         bg_row.addWidget(self.bg_preview)
         layout.addLayout(bg_row)
@@ -470,7 +489,7 @@ class ThemeDock(Panel):
 
         self.apply_button = QPushButton(self.tr("Apply Theme"))
         self.apply_button.setObjectName("ApplyTheme")
-        self.apply_button.setMinimumHeight(44)
+        self.apply_button.setMinimumHeight(th.scaled(44))
         self.apply_button.setCursor(Qt.PointingHandCursor)
         self.apply_button.clicked.connect(self.apply_clicked.emit)
         layout.addWidget(self.apply_button)
@@ -554,7 +573,7 @@ class ThemeDock(Panel):
             "background-color: qlineargradient(x1:0,y1:0,x2:0,y2:1,"
             "stop:0 {top}, stop:1 {bottom});"
             "color: {text}; border: 1px solid {accent}; border-radius: 11px;"
-            "font-size: 10.5pt; font-weight: 700; padding: 10px;"
+            "font-size: {sp105}pt; font-weight: 700; padding: {pad10}px;"
             "}}"
             "QPushButton#ApplyTheme:hover {{"
             "background-color: {accent}; color: {hover_text};"
@@ -565,6 +584,8 @@ class ThemeDock(Panel):
             text="#ffffff" if not p.light else "#ffffff",
             accent=p.accent,
             hover_text="#ffffff",
+            sp105=th.sp(10.5),
+            pad10=th.scaled(10),
         )
 
 
@@ -579,9 +600,9 @@ class Footer(Panel):
 
     def __init__(self, palette: th.Palette, opacity: float, parent=None):
         super().__init__(palette, radius=12.0, opacity=opacity, parent=parent)
-        self.setFixedHeight(46)
+        self.setFixedHeight(th.scaled(46))
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(16, 4, 16, 4)
+        layout.setContentsMargins(th.scaled(16), th.scaled(4), th.scaled(16), th.scaled(4))
         layout.setSpacing(12)
 
         self.status = StatusLabel(self.tr("Status: Ready"), palette, "ok")
@@ -620,8 +641,8 @@ class Footer(Panel):
 
     def _motto_style(self, p: th.Palette) -> None:
         self.motto.setStyleSheet(
-            "color: {}; font-style: italic; font-weight: 600; font-size: 9.5pt;".format(
-                th.mix(p.accent, p.text, 0.35)
+            "color: {}; font-style: italic; font-weight: 600; font-size: {}pt;".format(
+                th.mix(p.accent, p.text, 0.35), th.sp(9.5)
             )
         )
 
@@ -706,7 +727,7 @@ class HeroBlock(QWidget):
     def __init__(self, palette: th.Palette, parent=None):
         super().__init__(parent)
         self.palette_ = palette
-        self.setMinimumHeight(250)
+        self.setMinimumHeight(th.scaled(250))
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(4, 0, 0, 0)
@@ -747,7 +768,7 @@ class HeroBlock(QWidget):
         layout.addLayout(left, 5)
 
         self.mascot = _MascotStage(palette)
-        self.mascot.setMinimumSize(320, 280)
+        self.mascot.setMinimumSize(th.scaled(320), th.scaled(280))
         self.mascot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         layout.addWidget(self.mascot, 5)
 
@@ -756,11 +777,12 @@ class HeroBlock(QWidget):
     def _set_title(self) -> None:
         p = self.palette_
         self.title.setText(
-            '<span style="color:{text}; font-size:27pt; font-weight:900; '
+            '<span style="color:{text}; font-size:{sp27}pt; font-weight:900; '
             'font-style:italic;">AYMTECH</span>'
-            '<span style="color:{accent}; font-size:27pt; font-weight:900; '
+            '<span style="color:{accent}; font-size:{sp27}pt; font-weight:900; '
             'font-style:italic;">&nbsp;PRO</span>'
-            .format(text=p.text, accent=p.accent)
+            .format(text=p.text, accent=p.accent,
+                    sp27=th.sp(27))
         )
 
     def set_palette(self, palette: th.Palette) -> None:
@@ -820,7 +842,7 @@ class AppShell(QWidget):
         self.background.lower()
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(12, 10, 12, 10)
+        outer.setContentsMargins(th.scaled(12), th.scaled(10), th.scaled(12), th.scaled(10))
         outer.setSpacing(9)
 
         self.header = Header(palette, opacity)

@@ -53,7 +53,7 @@ class CardGrid(QWidget):
                 subtitle,
                 colors,
             )
-            card.setMinimumHeight(92)
+            card.setMinimumHeight(th.scaled(92))
             card.clicked.connect(self._on_card)
             self.grid.addWidget(card, index // 3, index % 3)
             self.cards.append(card)

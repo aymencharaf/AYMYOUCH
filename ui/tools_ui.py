@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from . import theme as th
 from .busy import BusySpinner
 from .devices import fill_device_combo
 
@@ -34,7 +35,7 @@ class ToolPage:
         self.combo_attr = combo_attr
         self.page = QWidget()
         self.layout = QVBoxLayout(self.page)
-        self.layout.setContentsMargins(30, 25, 30, 25)
+        self.layout.setContentsMargins(th.scaled(30), th.scaled(25), th.scaled(30), th.scaled(25))
         self.layout.setSpacing(10)
         self.spinner = None
         self.combo = None
@@ -99,7 +100,7 @@ class ToolPage:
         for index, (label, function) in enumerate(columns):
             # "&" is an accelerator marker in Qt, so escape it in labels
             button = QPushButton(label.replace("&", "&&"))
-            button.setMinimumHeight(36)
+            button.setMinimumHeight(th.scaled(36))
             button.setCursor(Qt.PointingHandCursor)
             button.clicked.connect(function)
             grid.addWidget(button, index // per_row, index % per_row)

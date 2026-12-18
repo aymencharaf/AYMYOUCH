@@ -316,8 +316,8 @@ class NavButton(QWidget):
         self.opacity = 0.9
         self._icon = None
         self._icon_color = None
-        self.setMinimumHeight(41)
-        self.setMaximumHeight(41)
+        self.setMinimumHeight(th.scaled(41))
+        self.setMaximumHeight(th.scaled(41))
         self.setCursor(Qt.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
@@ -413,7 +413,7 @@ class NavButton(QWidget):
             painter.drawText(chip, Qt.AlignCenter, "•")
 
         font = QFont(self.font())
-        font.setPointSizeF(9.5)
+        font.setPointSizeF(th.sp(9.5))
         font.setBold(self.checked)
         painter.setFont(font)
         painter.setPen(QPen(text_color))
@@ -460,8 +460,8 @@ class ActionCard(QWidget):
         self.colors = colors
         self.hovered = False
         self._icon_pixmap = icon.pixmap(24, 24) if not icon.isNull() else None
-        self.setMinimumHeight(96)
-        self.setMinimumWidth(160)
+        self.setMinimumHeight(th.scaled(96))
+        self.setMinimumWidth(th.scaled(160))
         self.setCursor(Qt.PointingHandCursor)
         self.compact = False
 
@@ -561,7 +561,7 @@ class ActionCard(QWidget):
             align = Qt.AlignVCenter | Qt.AlignLeft
 
         title_font = QFont(self.font())
-        title_font.setPointSizeF(10.0 if self.compact else 11.0)
+        title_font.setPointSizeF(th.sp(10.0 if self.compact else 11.0))
         title_font.setBold(True)
         painter.setFont(title_font)
         painter.setPen(QPen(_color("#ffffff", 248)))
@@ -575,14 +575,14 @@ class ActionCard(QWidget):
             block = line_height + 18
             top = rect.center().y() - block / 2
         else:
-            top = rect.top() + 20
+            top = rect.top() + float(th.scaled(20))
 
         painter.drawText(
             QRectF(text_x, top, text_width, line_height), align, title_text
         )
 
         sub_font = QFont(self.font())
-        sub_font.setPointSizeF(8.2 if self.compact else 8.8)
+        sub_font.setPointSizeF(th.sp(8.2 if self.compact else 8.8))
         painter.setFont(sub_font)
         painter.setPen(QPen(_color("#ffffff", 196)))
         sub_metrics = QFontMetrics(sub_font)
@@ -604,8 +604,8 @@ class FeatureRow(QWidget):
         super().__init__(parent)
         self.text = text
         self.palette_ = palette
-        self.setFixedHeight(32)
-        self.setMinimumWidth(240)
+        self.setFixedHeight(th.scaled(32))
+        self.setMinimumWidth(th.scaled(240))
 
     def set_palette(self, palette: th.Palette) -> None:
         self.palette_ = palette
@@ -628,7 +628,7 @@ class FeatureRow(QWidget):
         painter.drawLine(QPointF(bx + 7.8, y + 3.4), QPointF(bx + 13.6, y - 3.6))
 
         font = QFont(self.font())
-        font.setPointSizeF(10.2)
+        font.setPointSizeF(th.sp(10.2))
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(QPen(_color(p.text)))
@@ -662,7 +662,7 @@ class ThemePreviewCard(QWidget):
         self.preview = preview
         self.selected = selected
         self.hovered = False
-        self.setFixedHeight(60)
+        self.setFixedHeight(th.scaled(60))
         self.setCursor(Qt.PointingHandCursor)
 
     def set_state(self, palette: th.Palette, selected: bool) -> None:
@@ -732,7 +732,7 @@ class ThemePreviewCard(QWidget):
 
         # texts
         name_font = QFont(self.font())
-        name_font.setPointSizeF(9.4)
+        name_font.setPointSizeF(th.sp(9.4))
         name_font.setBold(True)
         painter.setFont(name_font)
         painter.setPen(QPen(_color(self.palette_.text)))
@@ -744,7 +744,7 @@ class ThemePreviewCard(QWidget):
         )
 
         sub_font = QFont(self.font())
-        sub_font.setPointSizeF(8.2)
+        sub_font.setPointSizeF(th.sp(8.2))
         painter.setFont(sub_font)
         painter.setPen(QPen(_color(self.palette_.text_muted)))
         painter.drawText(
@@ -785,7 +785,7 @@ class StatusLabel(QWidget):
         self.palette_ = palette
         self.kind = kind
         self.icon: Optional[QIcon] = None
-        self.setMinimumHeight(26)
+        self.setMinimumHeight(th.scaled(26))
 
     def set_palette(self, palette: th.Palette) -> None:
         self.palette_ = palette
@@ -806,7 +806,7 @@ class StatusLabel(QWidget):
     def sizeHint(self):  # noqa: N802
         fm = QFontMetrics(self.font())
         base = fm.horizontalAdvance(self.text) + (38 if self.icon else 16)
-        return QSize(int(base), 26)
+        return QSize(int(base), th.scaled(26))
 
     def paintEvent(self, event):  # noqa: N802
         p = self.palette_
@@ -832,7 +832,7 @@ class StatusLabel(QWidget):
             x = 24
 
         font = QFont(self.font())
-        font.setPointSizeF(9.2)
+        font.setPointSizeF(th.sp(9.2))
         painter.setFont(font)
         painter.setPen(QPen(_color(p.text_dim)))
         painter.drawText(
@@ -902,7 +902,7 @@ class ToggleSwitch(QWidget):
         super().__init__(parent)
         self._checked = checked
         self.palette_ = palette
-        self.setFixedSize(46, 24)
+        self.setFixedSize(th.scaled(46), th.scaled(24))
         self.setCursor(Qt.PointingHandCursor)
 
     def isChecked(self) -> bool:  # noqa: N802

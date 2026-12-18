@@ -60,7 +60,7 @@ from ui.widgets import PageSubtitle, PageTitle
 # =========================================================
 
 APP_NAME = "AYMTECH PRO"
-APP_VERSION = "2.2.2"
+APP_VERSION = "2.2.3"
 
 # The application stylesheet is generated per theme by
 # ui.theme.build_stylesheet(); see AymtechPro.apply_styles().
@@ -131,8 +131,16 @@ class AymtechPro(QMainWindow):
         )
         self.setAttribute(Qt.WA_TranslucentBackground, False)
 
-        self.resize(1560, 900)
-        self.setMinimumSize(1280, 760)
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            geo = screen.availableGeometry()
+            win_w = min(1560, max(1024, geo.width() - 24))
+            win_h = min(900, max(680, geo.height() - 24))
+        else:
+            win_w, win_h = 1440, 810
+        ui_theme.set_ui_scale(ui_theme.auto_ui_scale(win_w, win_h))
+        self.resize(win_w, win_h)
+        self.setMinimumSize(min(1280, win_w), min(760, win_h))
 
         self.device_table = None
         self.info_box = None
@@ -162,9 +170,12 @@ class AymtechPro(QMainWindow):
         self.nav_keys = {}
 
         self.settings = QSettings("AYMTECH", "AYMYOUCH")
-        self.current_language = self.settings.value("language", "en")
-        if self.current_language not in ("ar", "fr", "en"):
-            self.current_language = "en"
+        # Build everything in English so the translator sweep can capture
+        # stable source strings, then re-apply the saved language at the end.
+        self._saved_language = self.settings.value("language", "en")
+        if self._saved_language not in ("ar", "fr", "en"):
+            self._saved_language = "en"
+        self.current_language = "en"
 
         self.language_combo = None
         self.language_label = None
@@ -194,6 +205,10 @@ class AymtechPro(QMainWindow):
         self.busy_overlay = None
 
         self.build_interface()
+
+        self.current_language = self._saved_language
+        self.apply_language()
+        self.shell.header.set_language(self.current_language)
 
         self.devices.start(immediate=False)
         self.devices.devices_changed.connect(self.on_devices_changed)
@@ -678,6 +693,15 @@ class AymtechPro(QMainWindow):
         # combo entries keep English originals, so translate them here
         self.refresh_appearance_texts(language)
 
+        # device selectors refill their placeholder from the translator
+        for combo in self.findChildren(QComboBox):
+            if combo.property("device_list"):
+                fill_device_combo(
+                    combo,
+                    self.devices.devices,
+                    self.tr("No authorized device connected"),
+                )
+
         # painted status labels are not part of the widget sweep
         # (must run after the sweep, which would otherwise re-apply the
         # captured English originals)
@@ -694,6 +718,7 @@ class AymtechPro(QMainWindow):
 
         if self.shell is not None:
             self.shell.set_translator(self.tr)
+            self.shell.header.set_language(language)
             self.update_status_bar()
 
     def refresh_appearance_texts(self, language=None):
@@ -844,10 +869,10 @@ class AymtechPro(QMainWindow):
         icon_name = self.PAGE_ICONS.get(title)
         if icon_name:
             icon_label = QLabel()
-            icon_label.setFixedSize(38, 38)
+            icon_label.setFixedSize(ui_theme.scaled(38), ui_theme.scaled(38))
             icon_label.setAlignment(Qt.AlignCenter)
             icon_label.setPixmap(
-                ui_icons.make_pixmap(icon_name, self.palette.accent, 24)
+                ui_icons.make_pixmap(icon_name, self.palette.accent, ui_theme.scaled(24))
             )
             icon_label.setStyleSheet(
                 "QLabel {{ background-color: {}; border: 1px solid {};"
@@ -885,7 +910,7 @@ class AymtechPro(QMainWindow):
         # method returns a lightweight fallback for compatibility.
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
         layout.addLayout(
             self.create_page_header(
                 "Dashboard",
@@ -952,7 +977,7 @@ class AymtechPro(QMainWindow):
         language_group = QFrame()
         language_group.setObjectName("ToolCard")
         language_layout = QVBoxLayout(language_group)
-        language_layout.setContentsMargins(18, 14, 18, 16)
+        language_layout.setContentsMargins(ui_theme.scaled(18), ui_theme.scaled(14), ui_theme.scaled(18), ui_theme.scaled(16))
         language_layout.setSpacing(8)
 
         language_title = QLabel("Language")
@@ -967,7 +992,7 @@ class AymtechPro(QMainWindow):
         self.language_combo.addItem("العربية", "ar")
         self.language_combo.addItem("Français", "fr")
         self.language_combo.addItem("English", "en")
-        self.language_combo.setMinimumHeight(40)
+        self.language_combo.setMinimumHeight(ui_theme.scaled(40))
         self.language_combo.setCurrentIndex(
             self.language_combo.findData(self.current_language)
         )
@@ -983,7 +1008,7 @@ class AymtechPro(QMainWindow):
         appearance_group = QFrame()
         appearance_group.setObjectName("ToolCard")
         appearance_layout = QVBoxLayout(appearance_group)
-        appearance_layout.setContentsMargins(18, 14, 18, 16)
+        appearance_layout.setContentsMargins(ui_theme.scaled(18), ui_theme.scaled(14), ui_theme.scaled(18), ui_theme.scaled(16))
         appearance_layout.setSpacing(8)
 
         appearance_title = QLabel("Appearance")
@@ -1006,7 +1031,7 @@ class AymtechPro(QMainWindow):
             self.settings_theme_combo.addItem(
                 ui_theme.PALETTES[key].name, key
             )
-        self.settings_theme_combo.setMinimumHeight(40)
+        self.settings_theme_combo.setMinimumHeight(ui_theme.scaled(40))
         self.settings_theme_combo.setMaxVisibleItems(8)
         self.settings_theme_combo.setCurrentIndex(
             max(0, self.settings_theme_combo.findData(self.theme_key))
@@ -1029,7 +1054,7 @@ class AymtechPro(QMainWindow):
             ("grid", "Classic Grid"),
         ):
             self.settings_bg_combo.addItem(self.tr(label), mode)
-        self.settings_bg_combo.setMinimumHeight(40)
+        self.settings_bg_combo.setMinimumHeight(ui_theme.scaled(40))
         self.settings_bg_combo.setCurrentIndex(
             max(0, self.settings_bg_combo.findData(self.background_mode))
         )
@@ -1058,7 +1083,7 @@ class AymtechPro(QMainWindow):
         diagnostics_group = QFrame()
         diagnostics_group.setObjectName("ToolCard")
         diagnostics_layout = QVBoxLayout(diagnostics_group)
-        diagnostics_layout.setContentsMargins(18, 14, 18, 16)
+        diagnostics_layout.setContentsMargins(ui_theme.scaled(18), ui_theme.scaled(14), ui_theme.scaled(18), ui_theme.scaled(16))
         diagnostics_layout.setSpacing(8)
 
         diagnostics_title = QLabel("Service Diagnostics")
@@ -1074,13 +1099,13 @@ class AymtechPro(QMainWindow):
 
         check_button = QPushButton("Check ADB / Fastboot")
         check_button.setObjectName("Primary")
-        check_button.setMinimumHeight(42)
+        check_button.setMinimumHeight(ui_theme.scaled(42))
         check_button.setCursor(Qt.PointingHandCursor)
         check_button.clicked.connect(self.check_tools)
         diagnostics_layout.addWidget(check_button)
 
         logs_button = QPushButton("Open Operation Logs")
-        logs_button.setMinimumHeight(42)
+        logs_button.setMinimumHeight(ui_theme.scaled(42))
         logs_button.setCursor(Qt.PointingHandCursor)
         logs_button.clicked.connect(lambda: self.navigate("Operation Logs"))
         diagnostics_layout.addWidget(logs_button)
@@ -1231,7 +1256,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -1302,7 +1327,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -1330,7 +1355,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
         layout.setSpacing(12)
 
         layout.addLayout(
@@ -1346,7 +1371,7 @@ class AymtechPro(QMainWindow):
         device_label = QLabel("Connected Device:")
 
         self.adb_device_combo = QComboBox()
-        self.adb_device_combo.setMinimumWidth(280)
+        self.adb_device_combo.setMinimumWidth(ui_theme.scaled(280))
 
         refresh_button = QPushButton("Refresh")
         refresh_button.setObjectName("Primary")
@@ -1387,7 +1412,7 @@ class AymtechPro(QMainWindow):
         for index, (title, function) in enumerate(actions):
 
             button = QPushButton(title)
-            button.setMinimumHeight(48)
+            button.setMinimumHeight(ui_theme.scaled(48))
             button.clicked.connect(function)
 
             grid.addWidget(
@@ -1668,7 +1693,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -1704,7 +1729,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -1840,7 +1865,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -1963,7 +1988,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -2335,7 +2360,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
         layout.setSpacing(12)
 
         layout.addLayout(
@@ -2751,7 +2776,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -2912,7 +2937,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setContentsMargins(ui_theme.scaled(30), ui_theme.scaled(25), ui_theme.scaled(30), ui_theme.scaled(25))
 
         layout.addLayout(
             self.create_page_header(
@@ -2938,7 +2963,7 @@ class AymtechPro(QMainWindow):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(25, 20, 25, 20)
+        layout.setContentsMargins(ui_theme.scaled(25), ui_theme.scaled(20), ui_theme.scaled(25), ui_theme.scaled(20))
         layout.setSpacing(12)
 
         title = QLabel("Live Phone Screen")
@@ -3364,13 +3389,13 @@ class AymtechPro(QMainWindow):
         )
 
         self.fastboot_partition = QLineEdit()
-        self.fastboot_partition.setMinimumWidth(220)
+        self.fastboot_partition.setMinimumWidth(ui_theme.scaled(220))
         self.fastboot_partition.setPlaceholderText(
             "Partition name (boot, recovery, vbmeta, super...)"
         )
 
         self.fastboot_image = QLineEdit()
-        self.fastboot_image.setMinimumWidth(220)
+        self.fastboot_image.setMinimumWidth(ui_theme.scaled(220))
         self.fastboot_image.setPlaceholderText("Image file (.img)")
         browse = QPushButton("Browse")
         browse.clicked.connect(self.fastboot_pick_image)
@@ -3854,7 +3879,7 @@ class AymtechPro(QMainWindow):
         )
 
         self.control_text = QLineEdit()
-        self.control_text.setMinimumWidth(220)
+        self.control_text.setMinimumWidth(ui_theme.scaled(220))
         self.control_text.setPlaceholderText("Text to type on the phone")
         tool.add_row([
             labelled("Type text", self.control_text),
@@ -3862,7 +3887,7 @@ class AymtechPro(QMainWindow):
         ])
 
         self.control_keyname = QLineEdit()
-        self.control_keyname.setMinimumWidth(220)
+        self.control_keyname.setMinimumWidth(ui_theme.scaled(220))
         self.control_keyname.setPlaceholderText("Custom keycode (KEYCODE_ENTER, 26, ...)")
         tool.add_row([
             labelled("Custom key", self.control_keyname),
@@ -4093,7 +4118,7 @@ class AymtechPro(QMainWindow):
         )
 
         self.package_name = QLineEdit()
-        self.package_name.setMinimumWidth(220)
+        self.package_name.setMinimumWidth(ui_theme.scaled(220))
         self.package_name.setPlaceholderText("Package name (com.example.app)")
         tool.add_row([
             labelled("Package", self.package_name),
@@ -4113,11 +4138,11 @@ class AymtechPro(QMainWindow):
         )
 
         self.file_remote = QLineEdit()
-        self.file_remote.setMinimumWidth(220)
+        self.file_remote.setMinimumWidth(ui_theme.scaled(220))
         self.file_remote.setPlaceholderText("/sdcard/DCIM/Camera/photo.jpg")
 
         self.file_local = QLineEdit()
-        self.file_local.setMinimumWidth(220)
+        self.file_local.setMinimumWidth(ui_theme.scaled(220))
         self.file_local.setPlaceholderText("Local file or folder")
         browse = QPushButton("Browse")
         browse.clicked.connect(self.files_pick_local)
@@ -4847,6 +4872,7 @@ class AymtechPro(QMainWindow):
 
 def _export_screenshots() -> None:
     """Headless screenshot export used for visual regression checks."""
+    ui_theme.set_ui_scale(1.0)
     from PySide6.QtCore import QTimer
 
     app = QApplication(sys.argv)

@@ -27,7 +27,7 @@ class PageShell(QWidget):
         layout.addWidget(self.panel)
 
         inner = QVBoxLayout(self.panel)
-        inner.setContentsMargins(12, 12, 12, 12)
+        inner.setContentsMargins(th.scaled(12), th.scaled(12), th.scaled(12), th.scaled(12))
         inner.setSpacing(0)
 
         scroll = QScrollArea()
